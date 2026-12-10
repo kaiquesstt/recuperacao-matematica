@@ -410,33 +410,130 @@ $("btnCopiar").onclick=()=>{
 };
 
 /* ============================================================
-   Área do professor (senha: 2306)
+   ÁREA DO PROFESSOR (login pelo Supabase)
    ============================================================ */
+const BASE = SUPABASE_URL.replace(/\/$/,"");
+let sessao=null; // {token, email}
+try{ const s=sessionStorage.getItem("recmat_prof"); if(s) sessao=JSON.parse(s); }catch(e){}
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nota1=n=>(Math.round(n*100)/100).toLocaleString("pt-BR",{maximumFractionDigits:2});
+
 $("btnProf").onclick=()=>{
   const sec=$("prof");
   if(!sec.classList.contains("oculto")){sec.classList.add("oculto");return;}
   sec.classList.remove("oculto");
-  $("profConteudo").innerHTML=`<label class="lbl" for="pin">Senha</label>
-    <div class="row"><input type="password" id="pin" inputmode="numeric" style="max-width:200px"><button class="btn" id="btnPin" style="flex:0 0 auto">Entrar</button></div>`;
-  $("btnPin").onclick=()=>{ if($("pin").value==="2306") painel(); else $("pin").value=""; };
+  if(sessao) carregarRespostas(); else telaLogin();
   sec.scrollIntoView({behavior:"smooth"});
 };
-function painel(){
-  let h=`<p style="margin-top:0">Cada atividade vale 1 ponto. Nível 1 (precisa até 2,0): 6 atividades · Nível 2 (até 5,5): 8 · Nível 3 (acima de 5,5 ou diário incompleto): 10.</p>`;
+function telaLogin(msg){
+  $("profConteudo").innerHTML=`
+    <form id="fLogin">
+      <label class="lbl" for="pEmail">E-mail</label><input type="text" id="pEmail" autocomplete="username" inputmode="email">
+      <label class="lbl" for="pSenha">Senha</label><input type="password" id="pSenha" autocomplete="current-password">
+      <div style="margin-top:12px"><button class="btn" type="submit">Entrar</button></div>
+      <p id="pMsg" style="color:#c62828;font-size:14px">${esc(msg||"")}</p>
+    </form>`;
+  $("fLogin").onsubmit=async ev=>{
+    ev.preventDefault(); $("pMsg").style.color="#5d6675"; $("pMsg").textContent="Entrando…";
+    try{
+      const r=await fetch(BASE+"/auth/v1/token?grant_type=password",{method:"POST",
+        headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({email:$("pEmail").value.trim(),password:$("pSenha").value})});
+      const j=await r.json();
+      if(!r.ok||!j.access_token) throw new Error();
+      sessao={token:j.access_token,email:j.user&&j.user.email};
+      try{sessionStorage.setItem("recmat_prof",JSON.stringify(sessao));}catch(e){}
+      carregarRespostas();
+    }catch(e){ $("pMsg").style.color="#c62828"; $("pMsg").textContent="E-mail ou senha incorretos (ou sem internet)."; }
+  };
+}
+function sair(){ sessao=null; try{sessionStorage.removeItem("recmat_prof");}catch(e){} telaLogin(); }
+async function api(caminho,opt={}){
+  const r=await fetch(BASE+"/rest/v1/"+caminho,{...opt,headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+sessao.token,"Content-Type":"application/json",...(opt.headers||{})}});
+  if(r.status===401){ sair(); $("pMsg").textContent="Sua sessão expirou. Entre de novo."; throw new Error("401"); }
+  if(!r.ok) throw new Error(r.status);
+  return r.status===204?null:r.json();
+}
+
+let envios=[];
+async function carregarRespostas(){
+  $("profConteudo").innerHTML="<p>Carregando respostas…</p>";
+  try{ envios=await api("respostas?select=*&order=turma.asc,aluno.asc,enviado_em.desc"); }
+  catch(e){ if(e.message!=="401") $("profConteudo").innerHTML="<p class='aviso'>Não foi possível carregar as respostas. Verifique a internet e tente de novo.</p>"; return; }
+  painelProf();
+}
+function acharAtividade(turma,id,tipo){ return (BANCO[turma]?.[tipo]||[]).find(x=>x.id===id); }
+
+function painelProf(){
+  const ult={}; // envio mais recente por aluno
+  for(const e of envios){ const k=e.turma+"|"+e.aluno; if(!ult[k]) ult[k]=e; }
+  let h=`<div class="row" style="align-items:center"><div style="flex:1 1 auto">Conectado como <b>${esc(sessao.email||"professor")}</b></div>
+    <button class="btn-sec" id="btnAtual" style="flex:0 0 auto">Atualizar</button>
+    <button class="btn-sec" id="btnCopiarNotas" style="flex:0 0 auto">Copiar notas</button>
+    <button class="btn-sec" id="btnSair" style="flex:0 0 auto">Sair</button></div>
+    <p style="font-size:13px;color:#5d6675">Múltipla escolha é corrigida sozinha. Dê de 0 a 1 ponto nas pesquisas e discursivas e toque em <b>Salvar nota</b>.</p>`;
   for(const t of Object.keys(ALUNOS)){
-    h+=`<h3 style="margin-bottom:6px">Turma ${t} – ${TEMA[t]}</h3><table><tr><th>Aluno</th><th>Precisa</th><th>Nível</th><th>Atividades e gabarito</th></tr>`;
+    const entregues=ALUNOS[t].filter(a=>ult[t+"|"+a.nome]).length;
+    h+=`<h3 style="margin:18px 0 6px">Turma ${t} – ${entregues} de ${ALUNOS[t].length} entregaram</h3>`;
     for(const a of ALUNOS[t]){
-      const pl=montar(t,a);
-      const lista=pl.ativ.map((x,i)=>{
-        if(x.tipo==="mc") return `${i+1}. ${x.id} (MC) → <b>${"abcde"[x.c]}</b>`;
-        if(x.tipo==="disc") return `${i+1}. ${x.id} (disc.) – ${x.g}`;
-        return `${i+1}. ${x.id} (pesquisa) – ${x.t}`;
-      }).join("<br>");
-      h+=`<tr><td>${a.nome}</td><td>${a.precisa===null?"diário incompleto":fmt(a.precisa)}</td><td>${pl.nivel.nome}<br>${pl.ativ.length} ativ.</td><td>${lista}</td></tr>`;
+      const e=ult[t+"|"+a.nome];
+      const precisa=a.precisa===null?"diário incompleto":fmt(a.precisa);
+      if(!e){ h+=`<details class="card" style="margin:6px 0;opacity:.7"><summary><b>${esc(a.nome)}</b> · precisa ${precisa} · <span style="color:#c62828">não enviou</span></summary></details>`; continue; }
+      const corr=e.correcao||{};
+      const linhas=(e.respostas||[]).map((x,i)=>{
+        const at=acharAtividade(t,x.id,x.tipo)||{};
+        const k=x.tipo+x.id;
+        if(x.tipo==="mc"){
+          const marc=typeof x.resposta==="number"?"abcde"[x.resposta]:"–";
+          return `<tr><td>${i+1}</td><td>Múltipla escolha ${esc(x.id)}<br><small>${at.e||""}</small></td><td>Marcou <b>(${marc})</b> · gabarito <b>(${"abcde"[at.c]??"?"})</b></td><td>${x.correta?"1":"0"}</td></tr>`;
+        }
+        const v=corr[k]??"";
+        const resp=x.tipo==="pesq"?(x.resposta?"Marcou que fez no caderno":"<span style='color:#c62828'>Não marcou</span>"):esc(x.resposta||"(sem resposta)").replace(/\n/g,"<br>");
+        const esperado=x.tipo==="disc"?`<br><small style="color:#2e7d32">Esperado: ${at.g||""}</small>`:"<br><small style='color:#5d6675'>Conferir no caderno</small>";
+        return `<tr><td>${i+1}</td><td>${x.tipo==="pesq"?"Pesquisa":"Discursiva"} ${esc(x.id)}<br><small>${at.t?at.t+" – ":""}${at.e||""}</small></td><td>${resp}${esperado}</td>
+          <td><input type="number" min="0" max="1" step="0.25" data-env="${e.id}" data-k="${k}" value="${v}" style="width:72px"></td></tr>`;
+      }).join("");
+      const nota=e.nota!=null?`<span style="color:#2e7d32">nota ${nota1(e.nota)}</span>`:`<span style="color:#8a5208">a corrigir</span>`;
+      const quando=new Date(e.enviado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+      h+=`<details class="card" style="margin:6px 0"><summary><b>${esc(a.nome)}</b> · precisa ${precisa} · MC ${e.acertos_mc}/${e.total_mc} · ${nota}</summary>
+        <p style="font-size:13px;color:#5d6675">${esc(e.nivel)} · ${e.total_atividades} atividades · enviado em ${quando}</p>
+        <div style="overflow-x:auto"><table><tr><th>#</th><th>Atividade</th><th>Resposta</th><th>Pontos</th></tr>${linhas}</table></div>
+        <div class="row" style="align-items:center;margin-top:10px"><div style="flex:1 1 auto">Total: <b id="tot${e.id}">–</b> de ${e.total_atividades}</div>
+        <button class="btn" data-salvar="${e.id}" style="flex:0 0 auto">Salvar nota</button></div>
+        <p id="msg${e.id}" style="font-size:13px;margin:6px 0 0"></p></details>`;
     }
-    h+="</table>";
   }
   $("profConteudo").innerHTML=h;
+  $("btnSair").onclick=sair; $("btnAtual").onclick=carregarRespostas;
+  $("btnCopiarNotas").onclick=()=>{
+    let s="Turma\tAluno\tNota da recuperação\n";
+    for(const t of Object.keys(ALUNOS)) for(const a of ALUNOS[t]){ const e=ult[t+"|"+a.nome]; s+=`${t}\t${a.nome}\t${e?(e.nota!=null?nota1(e.nota):"a corrigir"):"não enviou"}\n`; }
+    navigator.clipboard?.writeText(s).then(()=>{$("btnCopiarNotas").textContent="Copiado!";setTimeout(()=>$("btnCopiarNotas").textContent="Copiar notas",1800);},()=>{});
+  };
+  for(const e of Object.values(ult)) somar(e.id);
+  document.querySelectorAll("#profConteudo input[data-env]").forEach(el=>el.addEventListener("input",()=>somar(+el.dataset.env)));
+  document.querySelectorAll("#profConteudo [data-salvar]").forEach(b=>b.onclick=()=>salvarNota(+b.dataset.salvar));
+}
+function calc(id){
+  const e=envios.find(x=>x.id===id); let tot=0, falta=0; const corr={};
+  for(const x of e.respostas||[]){
+    if(x.tipo==="mc"){ tot+=x.correta?1:0; continue; }
+    const el=document.querySelector(`#profConteudo input[data-env="${id}"][data-k="${x.tipo+x.id}"]`);
+    const v=el&&el.value!==""?Math.min(1,Math.max(0,parseFloat(el.value.replace(",",".")))):null;
+    if(v===null||isNaN(v)) falta++; else { tot+=v; corr[x.tipo+x.id]=v; }
+  }
+  return {tot,falta,corr};
+}
+function somar(id){ const {tot,falta}=calc(id); const el=$("tot"+id); if(el) el.textContent=nota1(tot)+(falta?` (faltam ${falta} a corrigir)`:""); }
+async function salvarNota(id){
+  const {tot,falta,corr}=calc(id), m=$("msg"+id);
+  if(falta){ m.style.color="#c62828"; m.textContent="Dê a pontuação de todas as pesquisas e discursivas antes de salvar."; return; }
+  m.style.color="#5d6675"; m.textContent="Salvando…";
+  try{
+    await api("respostas?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({nota:Math.round(tot*100)/100,correcao:corr,corrigido_em:new Date().toISOString()})});
+    const e=envios.find(x=>x.id===id); e.nota=Math.round(tot*100)/100; e.correcao=corr;
+    m.style.color="#2e7d32"; m.textContent="Nota "+nota1(tot)+" salva.";
+  }catch(err){ if(err.message!=="401"){ m.style.color="#c62828"; m.textContent="Não foi possível salvar. Tente de novo."; } }
 }
 
 /* Link direto: ?turma=33.08&aluno=NOME */
