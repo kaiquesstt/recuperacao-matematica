@@ -122,7 +122,7 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13p
 
     <div class="card">
       <h2>Como funciona</h2>
-      <p class="sub">Cada atividade vale <b>1 ponto</b>. Suas respostas ficam salvas neste aparelho até você finalizar.</p>
+      <p class="sub" id="regraPontos">Sua recuperação vale <b>10 pontos</b>. Suas respostas ficam salvas neste aparelho até você finalizar.</p>
       <div class="regras">
         <div class="regra"><svg viewBox="0 0 28 28" fill="none" stroke="var(--roxo)" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="3" width="18" height="22" rx="3"/><path d="M9 9h10M9 14h10M9 19h6"/></svg><b>Pesquisa</b>Faça no caderno, à mão, e marque "Fiz no caderno".</div>
         <div class="regra"><svg viewBox="0 0 28 28" fill="none" stroke="var(--azul)" stroke-width="2.2"><circle cx="14" cy="14" r="10"/><circle cx="14" cy="14" r="4.5" fill="var(--azul)"/></svg><b>Múltipla escolha</b>Toque em uma alternativa.</div>
@@ -177,6 +177,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border:1px solid var(--borda);padding:8px;text-align:left;vertical-align:top}
 th{background:var(--azul-claro)}
 details.card summary{cursor:pointer}
+.rubs{display:flex;gap:4px}
+.rub{min-height:40px;min-width:40px;padding:6px 10px;border-radius:10px;background:var(--azul-claro);color:var(--azul);font-weight:800;box-shadow:none}
+.rub.sel{background:var(--azul);color:#fff}
+.rubtxt{display:block;color:var(--suave);margin-top:4px;font-size:12px;line-height:1.3}
 footer{text-align:center;font-size:13px;color:var(--suave);padding:10px 16px 30px}
 .link-prof{background:none;color:var(--suave);font-weight:500;text-decoration:underline;min-height:44px;box-shadow:none}
 </style>
@@ -227,6 +231,7 @@ const NIVEIS = [
   {nome:"Nível 2", ate:5.5, pesq:2, mc:3, disc:3},   // 8 atividades
   {nome:"Nível 3", ate:99,  pesq:3, mc:4, disc:3}    // 10 atividades
 ];
+function metaDe(a){ return a.precisa===null ? 6 : Math.max(6, a.precisa); }
 function nivelDe(p){ if(p===null) return NIVEIS[2]; return NIVEIS.find(n=>p<=n.ate); }
 
 /* ============================================================
@@ -959,11 +964,10 @@ function abrir(turma,aluno){
   $("nomeAluno").textContent=aluno.nome;
   $("infoTurma").textContent="Turma "+turma+" · Tema: "+TEMA[turma];
   const n=plano.ativ.length;
-  let precisa;
-  if(aluno.precisa===null) precisa='<span class="pill meta">Faça <b>todas</b> as atividades com atenção</span>';
-  else if(aluno.precisa<=0) precisa='<span class="pill meta">Você já tem média, mas precisa entregar a recuperação</span>';
-  else precisa=`<span class="pill meta">Meta: <b>${fmt(aluno.precisa)}</b> pontos para passar de ano</span>`;
-  $("resumo").innerHTML=`<span class="pill"><b>${plano.nivel.nome}</b></span><span class="pill"><b>${n}</b> atividades · 1 ponto cada</span>`+precisa;
+  const valor=10/n, vtxt=(Math.round(valor*100)/100).toLocaleString("pt-BR");
+  const precisa=`<span class="pill meta">Meta: <b>${fmt(metaDe(aluno))}</b> de 10</span>`;
+  $("resumo").innerHTML=`<span class="pill"><b>${plano.nivel.nome}</b></span><span class="pill"><b>${n}</b> atividades · ${vtxt} ponto(s) cada</span>`+precisa;
+  $("regraPontos").innerHTML=`Sua recuperação vale <b>10 pontos</b>: são ${n} atividades de <b>${vtxt} ponto(s)</b> cada. Pesquisas e discursivas podem valer a pontuação inteira ou metade, conforme a qualidade. Suas respostas ficam salvas neste aparelho até você finalizar.`;
   desenhar(); atualizarProgresso();
   if(atual.final) mostrarEnvio();
   window.scrollTo(0,0);
@@ -1054,7 +1058,7 @@ function textoRespostas(){
   const mcs=pl.ativ.filter(x=>x.tipo==="mc");
   const acertos=mcs.filter(x=>atual.resp[x.tipo+x.id]===x.c).length;
   let s=`RECUPERAÇÃO DE MATEMÁTICA – 4º BIMESTRE\nAluno(a): ${a.nome}\nTurma: ${atual.turma} (${TEMA[atual.turma]})\n${pl.nivel.nome} – ${pl.ativ.length} atividades\n`;
-  s+=`Múltipla escolha: ${acertos} de ${mcs.length} acertos\nCálculos e pesquisas: no caderno, para apresentar ao professor\n\n`;
+  s+=`Múltipla escolha: ${acertos} de ${mcs.length} acertos (${(Math.round(acertos*10/pl.ativ.length*10)/10).toLocaleString("pt-BR")} pontos de 10)\nCálculos e pesquisas: no caderno, para apresentar ao professor\n\n`;
   pl.ativ.forEach((x,i)=>{
     const v=atual.resp[x.tipo+x.id];
     if(x.tipo==="pesq") s+=`${i+1}) Pesquisa [${x.id}] ${x.t}: ${v?"FEITA no caderno":"NÃO feita"}\n`;
@@ -1066,7 +1070,7 @@ function textoRespostas(){
 function mostrarEnvio(){
   const {s,acertos,mcs}=textoRespostas();
   $("finalizar").classList.add("oculto"); $("envio").classList.remove("oculto");
-  $("msgFinal").innerHTML=`<b>Recuperação finalizada!</b> Você acertou <b>${acertos} de ${mcs}</b> questões de múltipla escolha. As pesquisas, os cálculos no caderno e as discursivas serão conferidos pelo professor.`;
+  $("msgFinal").innerHTML=`<b>Recuperação finalizada!</b> Você acertou <b>${acertos} de ${mcs}</b> questões de múltipla escolha (${(Math.round(acertos*10/atual.plano.ativ.length*10)/10).toLocaleString("pt-BR")} pontos de 10). As pesquisas, os cálculos no caderno e as discursivas serão conferidos pelo professor.`;
   if(usaBanco){
     if(atual.enviado) statusBanco("✔ Suas respostas já foram enviadas ao professor.",true);
     else if(atual.final && $("statusBanco").classList.contains("oculto")) enviarBanco();
@@ -1128,41 +1132,48 @@ async function carregarRespostas(){
 }
 function acharAtividade(turma,id,tipo){ return (BANCO[turma]?.[tipo]||[]).find(x=>x.id===id); }
 
+/* Rubrica: fração do valor da atividade */
+const RUBRICA={
+  disc:[[0,"0","Não fez ou errou"],[0.5,"½","Parcial ou sem justificativa"],[1,"1","Correto e explicado"]],
+  pesq:[[0,"0","Não fez no caderno"],[0.5,"½","Incompleta"],[1,"1","Completa"]]
+};
+function alunoDe(turma,nome){ return (ALUNOS[turma]||[]).find(a=>a.nome===nome); }
+
 function painelProf(){
-  const ult={}; // envio mais recente por aluno
+  const ult={};
   for(const e of envios){ const k=e.turma+"|"+e.aluno; if(!ult[k]) ult[k]=e; }
   let h=`<div class="row" style="align-items:center"><div style="flex:1 1 auto">Conectado como <b>${esc(sessao.email||"professor")}</b></div>
     <button class="btn-sec" id="btnAtual" style="flex:0 0 auto">Atualizar</button>
     <button class="btn-sec" id="btnCopiarNotas" style="flex:0 0 auto">Copiar notas</button>
     <button class="btn-sec" id="btnSair" style="flex:0 0 auto">Sair</button></div>
-    <p style="font-size:13px;color:#5d6675">Múltipla escolha é corrigida sozinha. Dê de 0 a 1 ponto nas pesquisas e discursivas e toque em <b>Salvar nota</b>.</p>`;
+    <div class="aviso" style="margin:12px 0;font-size:14px">Toda recuperação vale <b>10 pontos</b>, divididos igualmente entre as atividades. A múltipla escolha é corrigida sozinha. Nas pesquisas e discursivas, escolha <b>0</b>, <b>½</b> ou <b>1</b> (fração do valor da atividade) e toque em <b>Salvar nota</b>. Meta: <b>6,0</b>, ou a nota que o aluno precisa para passar de ano, se for maior.</div>`;
   for(const t of Object.keys(ALUNOS)){
     const entregues=ALUNOS[t].filter(a=>ult[t+"|"+a.nome]).length;
-    h+=`<h3 style="margin:18px 0 6px">Turma ${t} – ${entregues} de ${ALUNOS[t].length} entregaram</h3>`;
+    h+=`<h3 style="margin:20px 0 8px">Turma ${t} – ${entregues} de ${ALUNOS[t].length} entregaram</h3>`;
     for(const a of ALUNOS[t]){
       const e=ult[t+"|"+a.nome];
-      const precisa=a.precisa===null?"diário incompleto":fmt(a.precisa);
-      if(!e){ h+=`<details class="card" style="margin:6px 0;opacity:.7"><summary><b>${esc(a.nome)}</b> · precisa ${precisa} · <span style="color:#c62828">não enviou</span></summary></details>`; continue; }
-      const corr=e.correcao||{};
+      const meta=metaDe(a);
+      if(!e){ h+=`<details class="card" style="margin:8px 0;opacity:.7;padding:14px 18px"><summary><b>${esc(a.nome)}</b> · meta ${fmt(meta)} · <span style="color:var(--coral)">não enviou</span></summary></details>`; continue; }
+      const valor=10/e.total_atividades, corr=e.correcao||{};
       const linhas=(e.respostas||[]).map((x,i)=>{
-        const at=acharAtividade(t,x.id,x.tipo)||{};
-        const k=x.tipo+x.id;
+        const at=acharAtividade(t,x.id,x.tipo)||{}, k=x.tipo+x.id;
         if(x.tipo==="mc"){
           const marc=typeof x.resposta==="number"?"abcde"[x.resposta]:"–";
-          return `<tr><td>${i+1}</td><td>Múltipla escolha ${esc(x.id)}<br><small>${at.e||""}</small></td><td>Marcou <b>(${marc})</b> · gabarito <b>(${"abcde"[at.c]??"?"})</b></td><td>${x.correta?"1":"0"}</td></tr>`;
+          return `<tr><td>${i+1}</td><td>Múltipla escolha ${esc(x.id)}<br><small>${at.e||""}</small></td><td>Marcou <b>(${marc})</b> · gabarito <b>(${"abcde"[at.c]??"?"})</b></td><td>${x.correta?"✔ "+nota1(valor):"✘ 0"}</td></tr>`;
         }
-        const v=corr[k]??"";
-        const resp=x.tipo==="pesq"?(x.resposta?"Marcou que fez no caderno":"<span style='color:#c62828'>Não marcou</span>"):esc(x.resposta||"(sem resposta)").replace(/\n/g,"<br>");
-        const esperado=x.tipo==="disc"?`<br><small style="color:#2e7d32">Esperado: ${at.g||""}</small>`:"<br><small style='color:#5d6675'>Conferir no caderno</small>";
+        const v=corr[k];
+        const resp=x.tipo==="pesq"?(x.resposta?"Marcou que fez no caderno":"<span style='color:var(--coral)'>Não marcou</span>"):esc(x.resposta||"(sem resposta)").replace(/\n/g,"<br>");
+        const esperado=x.tipo==="disc"?`<br><small style="color:var(--verde)">Esperado: ${at.g||""}</small>`:"<br><small style='color:var(--suave)'>Conferir no caderno</small>";
+        const botoes=RUBRICA[x.tipo].map(([f,rot,tit])=>`<button type="button" class="rub${v===f?" sel":""}" data-env="${e.id}" data-k="${k}" data-f="${f}" title="${tit}">${rot}</button>`).join("");
         return `<tr><td>${i+1}</td><td>${x.tipo==="pesq"?"Pesquisa":"Discursiva"} ${esc(x.id)}<br><small>${at.t?at.t+" – ":""}${at.e||""}</small></td><td>${resp}${esperado}</td>
-          <td><input type="number" min="0" max="1" step="0.25" data-env="${e.id}" data-k="${k}" value="${v}" style="width:72px"></td></tr>`;
+          <td><div class="rubs">${botoes}</div><small class="rubtxt" id="rt${e.id}_${k}">${v!=null?RUBRICA[x.tipo].find(r=>r[0]===v)?.[2]||"":"escolha"}</small></td></tr>`;
       }).join("");
-      const nota=e.nota!=null?`<span style="color:#2e7d32">nota ${nota1(e.nota)}</span>`:`<span style="color:#8a5208">a corrigir</span>`;
+      const st=e.nota!=null?(e.nota>=meta?`<span style="color:var(--verde)">nota ${nota1(e.nota)} · atingiu a meta</span>`:`<span style="color:var(--coral)">nota ${nota1(e.nota)} · abaixo da meta</span>`):`<span style="color:var(--laranja)">a corrigir</span>`;
       const quando=new Date(e.enviado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-      h+=`<details class="card" style="margin:6px 0"><summary><b>${esc(a.nome)}</b> · precisa ${precisa} · MC ${e.acertos_mc}/${e.total_mc} · ${nota}</summary>
-        <p style="font-size:13px;color:#5d6675">${esc(e.nivel)} · ${e.total_atividades} atividades · enviado em ${quando}</p>
+      h+=`<details class="card" style="margin:8px 0;padding:14px 18px"><summary><b>${esc(a.nome)}</b> · meta ${fmt(meta)} · MC ${e.acertos_mc}/${e.total_mc} · ${st}</summary>
+        <p style="font-size:13px;color:var(--suave)">${esc(e.nivel)} · ${e.total_atividades} atividades de ${nota1(valor)} ponto(s) · enviado em ${quando}</p>
         <div style="overflow-x:auto"><table><tr><th>#</th><th>Atividade</th><th>Resposta</th><th>Pontos</th></tr>${linhas}</table></div>
-        <div class="row" style="align-items:center;margin-top:10px"><div style="flex:1 1 auto">Total: <b id="tot${e.id}">–</b> de ${e.total_atividades}</div>
+        <div class="row" style="align-items:center;margin-top:12px"><div style="flex:1 1 auto">Nota: <b id="tot${e.id}">–</b> de 10 · meta ${fmt(meta)}</div>
         <button class="btn" data-salvar="${e.id}" style="flex:0 0 auto">Salvar nota</button></div>
         <p id="msg${e.id}" style="font-size:13px;margin:6px 0 0"></p></details>`;
     }
@@ -1170,34 +1181,39 @@ function painelProf(){
   $("profConteudo").innerHTML=h;
   $("btnSair").onclick=sair; $("btnAtual").onclick=carregarRespostas;
   $("btnCopiarNotas").onclick=()=>{
-    let s="Turma\tAluno\tNota da recuperação\n";
+    let s="Turma\tAluno\tNota da recuperação (0 a 10)\n";
     for(const t of Object.keys(ALUNOS)) for(const a of ALUNOS[t]){ const e=ult[t+"|"+a.nome]; s+=`${t}\t${a.nome}\t${e?(e.nota!=null?nota1(e.nota):"a corrigir"):"não enviou"}\n`; }
     navigator.clipboard?.writeText(s).then(()=>{$("btnCopiarNotas").textContent="Copiado!";setTimeout(()=>$("btnCopiarNotas").textContent="Copiar notas",1800);},()=>{});
   };
   for(const e of Object.values(ult)) somar(e.id);
-  document.querySelectorAll("#profConteudo input[data-env]").forEach(el=>el.addEventListener("input",()=>somar(+el.dataset.env)));
+  document.querySelectorAll("#profConteudo .rub").forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.env, k=b.dataset.k, e=envios.find(x=>x.id===id);
+    e._corr=e._corr||{...(e.correcao||{})}; e._corr[k]=+b.dataset.f;
+    document.querySelectorAll(`#profConteudo .rub[data-env="${id}"][data-k="${k}"]`).forEach(o=>o.classList.toggle("sel",o===b));
+    $("rt"+id+"_"+k).textContent=b.title; somar(id);
+  });
   document.querySelectorAll("#profConteudo [data-salvar]").forEach(b=>b.onclick=()=>salvarNota(+b.dataset.salvar));
 }
 function calc(id){
-  const e=envios.find(x=>x.id===id); let tot=0, falta=0; const corr={};
+  const e=envios.find(x=>x.id===id), corr=e._corr||e.correcao||{}, valor=10/e.total_atividades;
+  let tot=0, falta=0; const usado={};
   for(const x of e.respostas||[]){
-    if(x.tipo==="mc"){ tot+=x.correta?1:0; continue; }
-    const el=document.querySelector(`#profConteudo input[data-env="${id}"][data-k="${x.tipo+x.id}"]`);
-    const v=el&&el.value!==""?Math.min(1,Math.max(0,parseFloat(el.value.replace(",",".")))):null;
-    if(v===null||isNaN(v)) falta++; else { tot+=v; corr[x.tipo+x.id]=v; }
+    if(x.tipo==="mc"){ tot+=x.correta?valor:0; continue; }
+    const v=corr[x.tipo+x.id];
+    if(v==null) falta++; else { tot+=v*valor; usado[x.tipo+x.id]=v; }
   }
-  return {tot,falta,corr};
+  return {tot:Math.round(tot*10)/10,falta,corr:usado};
 }
 function somar(id){ const {tot,falta}=calc(id); const el=$("tot"+id); if(el) el.textContent=nota1(tot)+(falta?` (faltam ${falta} a corrigir)`:""); }
 async function salvarNota(id){
   const {tot,falta,corr}=calc(id), m=$("msg"+id);
-  if(falta){ m.style.color="#c62828"; m.textContent="Dê a pontuação de todas as pesquisas e discursivas antes de salvar."; return; }
-  m.style.color="#5d6675"; m.textContent="Salvando…";
+  if(falta){ m.style.color="var(--coral)"; m.textContent="Avalie todas as pesquisas e discursivas antes de salvar."; return; }
+  m.style.color="var(--suave)"; m.textContent="Salvando…";
   try{
-    await api("respostas?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({nota:Math.round(tot*100)/100,correcao:corr,corrigido_em:new Date().toISOString()})});
-    const e=envios.find(x=>x.id===id); e.nota=Math.round(tot*100)/100; e.correcao=corr;
-    m.style.color="#2e7d32"; m.textContent="Nota "+nota1(tot)+" salva.";
-  }catch(err){ if(err.message!=="401"){ m.style.color="#c62828"; m.textContent="Não foi possível salvar. Tente de novo."; } }
+    await api("respostas?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({nota:tot,correcao:corr,corrigido_em:new Date().toISOString()})});
+    const e=envios.find(x=>x.id===id); e.nota=tot; e.correcao=corr; delete e._corr;
+    m.style.color="var(--verde)"; m.textContent="Nota "+nota1(tot)+" salva.";
+  }catch(err){ if(err.message!=="401"){ m.style.color="var(--coral)"; m.textContent="Não foi possível salvar. Tente de novo."; } }
 }
 
 /* Reta numérica do topo */
