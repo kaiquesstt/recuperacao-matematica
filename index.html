@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recuperação de Matemática – 4º bimestre</title>
-<meta name="claude:search" content="Página de recuperação de Matemática do 4º bimestre para alunos de ensino médio. O aluno escolhe a turma e o nome e recebe uma lista própria de atividades de pesquisa, múltipla escolha e discursivas, com quantidade de acordo com a nota que precisa. No final, envia as respostas ao professor pelo WhatsApp.">
+<meta name="claude:search" content="Página de recuperação de Matemática do 4º bimestre para alunos de ensino médio. O aluno escolhe a turma e o nome e recebe uma lista própria de atividades de pesquisa, múltipla escolha e discursivas, com quantidade de acordo com a nota que precisa. No final, as respostas são enviadas ao professor, que corrige numa área própria.">
 <style>
   :root{
     --azul:#1f4e79; --azul2:#2e75b6; --verde:#2e7d32; --vermelho:#c62828;
@@ -118,13 +118,7 @@
       <div class="ok" id="msgFinal"></div>
       <div id="statusBanco" class="aviso oculto" style="margin-top:10px"></div>
       <button class="btn oculto" id="btnReenviar" style="margin-top:8px">Tentar enviar de novo</button>
-      <p style="margin-bottom:6px" id="txtWhats"><b>Envie suas respostas ao professor:</b></p>
-      <div class="row noprint">
-        <a class="btn-verde" id="btnWhats" href="#" target="_blank" rel="noopener" style="display:inline-block;text-align:center;text-decoration:none;border-radius:8px;padding:11px 16px;font-weight:600">Enviar pelo WhatsApp</a>
-        <button class="btn-sec" id="btnCopiar">Copiar respostas</button>
-      </div>
       <p class="aviso" style="margin-top:10px"><b>Atenção:</b> leve o caderno com as pesquisas e todos os cálculos para apresentar ao professor no momento da entrega.</p>
-      <pre id="textoEnvio"></pre>
     </div>
   </section>
 
@@ -142,7 +136,7 @@
 <script>
 /* ============================================================
    SUPABASE – onde as respostas ficam guardadas
-   (deixe em branco para usar só o envio pelo WhatsApp)
+   (endereço e chave pública do projeto)
    ============================================================ */
 const SUPABASE_URL = "https://wiegvoxszfbdyiygsbju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ojW7-JvLUbBycdTM3NJwlw_6jS5-wFB";
@@ -367,10 +361,10 @@ async function enviarBanco(){
       body:JSON.stringify(corpo)});
     if(!r.ok) throw new Error(r.status);
     atual.enviado=true; enviando=false; guardar();
-    statusBanco("✔ Suas respostas foram enviadas ao professor. Não precisa enviar pelo WhatsApp.",true);
+    statusBanco("✔ Suas respostas foram enviadas ao professor.",true);
   }catch(e){
     enviando=false;
-    statusBanco("Não foi possível enviar agora (verifique a internet). Toque em \"Tentar enviar de novo\" ou envie pelo WhatsApp abaixo.",false);
+    statusBanco("Não foi possível enviar agora (verifique a internet). Verifique a internet e toque em \"Tentar enviar de novo\".",false);
   }
 }
 $("btnReenviar").onclick=enviarBanco;
@@ -393,21 +387,11 @@ function mostrarEnvio(){
   const {s,acertos,mcs}=textoRespostas();
   $("finalizar").classList.add("oculto"); $("envio").classList.remove("oculto");
   $("msgFinal").innerHTML=`<b>Recuperação finalizada!</b> Você acertou <b>${acertos} de ${mcs}</b> questões de múltipla escolha. As pesquisas, os cálculos no caderno e as discursivas serão conferidos pelo professor.`;
-  $("textoEnvio").textContent=s;
-  linkWhats();
   if(usaBanco){
-    $("txtWhats").innerHTML="<b>Se o envio automático falhar</b>, use o WhatsApp:";
     if(atual.enviado) statusBanco("✔ Suas respostas já foram enviadas ao professor.",true);
     else if(atual.final && $("statusBanco").classList.contains("oculto")) enviarBanco();
   }
 }
-function linkWhats(){ $("btnWhats").href="https://wa.me/?text="+encodeURIComponent(textoRespostas().s); }
-$("btnCopiar").onclick=()=>{
-  const t=textoRespostas().s;
-  const ok=()=>{$("btnCopiar").textContent="Copiado!";setTimeout(()=>$("btnCopiar").textContent="Copiar respostas",1800);};
-  if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok,()=>alt(t)); else alt(t);
-  function alt(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}ta.remove();}
-};
 
 /* ============================================================
    ÁREA DO PROFESSOR (login pelo Supabase)
