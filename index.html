@@ -339,7 +339,7 @@ function atualizarProgresso(){
 $("btnFinal").onclick=()=>{
   const t=atual.plano.ativ.length, f=atual.plano.ativ.filter(respondida).length;
   if(f<t && !atual.confirmar){ atual.confirmar=true; $("faltam").textContent="Ainda faltam "+(t-f)+" atividade(s). Toque de novo em Finalizar para entregar assim mesmo."; $("faltam").style.color="#c62828"; return; }
-  atual.final=true; guardar(); desenhar(); mostrarEnvio(); enviarBanco();
+  atual.final=true; guardar(); desenhar(); mostrarEnvio();
 };
 
 /* Envio para o Supabase */
@@ -349,9 +349,11 @@ function statusBanco(txt,ok){
   el.className = ok ? "ok" : "aviso"; el.style.marginTop="10px"; el.textContent=txt;
   $("btnReenviar").classList.toggle("oculto", ok || !usaBanco);
 }
+let enviando=false;
 async function enviarBanco(){
-  if(!usaBanco) return;
+  if(!usaBanco || enviando) return;
   if(atual.enviado){ statusBanco("✔ Suas respostas já foram enviadas ao professor.",true); return; }
+  enviando=true;
   statusBanco("Enviando suas respostas ao professor…",false); $("btnReenviar").classList.add("oculto");
   const {s,acertos,mcs}=textoRespostas();
   const corpo={turma:atual.turma, aluno:atual.aluno.nome, nivel:atual.plano.nivel.nome,
@@ -364,9 +366,10 @@ async function enviarBanco(){
         SUPABASE_KEY.startsWith("eyJ") ? {"Authorization":"Bearer "+SUPABASE_KEY} : {}),
       body:JSON.stringify(corpo)});
     if(!r.ok) throw new Error(r.status);
-    atual.enviado=true; guardar();
+    atual.enviado=true; enviando=false; guardar();
     statusBanco("✔ Suas respostas foram enviadas ao professor. Não precisa enviar pelo WhatsApp.",true);
   }catch(e){
+    enviando=false;
     statusBanco("Não foi possível enviar agora (verifique a internet). Toque em \"Tentar enviar de novo\" ou envie pelo WhatsApp abaixo.",false);
   }
 }
