@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperação de Matemática – 4º bimestre</title>
+<meta name="claude:search" content="Página de recuperação de Matemática do 4º bimestre para alunos de ensino médio. O aluno escolhe a turma e o nome e recebe uma lista própria de atividades de pesquisa, múltipla escolha e discursivas, com quantidade de acordo com a nota que precisa. No final, envia as respostas ao professor pelo WhatsApp.">
+<style>
+  :root{
+    --azul:#1f4e79; --azul2:#2e75b6; --verde:#2e7d32; --vermelho:#c62828;
+    --fundo:#f4f6f9; --card:#fff; --texto:#1e2430; --suave:#5d6675; --borda:#d9dee7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.5}
+  header{background:var(--azul);color:#fff;padding:18px 16px 14px}
+  header .escola{font-size:13px;opacity:.85;letter-spacing:.3px;text-transform:uppercase}
+  header h1{margin:4px 0 2px;font-size:22px}
+  header .prof{font-size:14px;opacity:.9}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:16px;margin-bottom:14px}
+  label.lbl{display:block;font-weight:600;margin:10px 0 4px}
+  select,input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--borda);border-radius:8px;background:#fff}
+  textarea{min-height:110px;resize:vertical}
+  button{font:inherit;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:600}
+  .btn{background:var(--azul2);color:#fff}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-sec{background:#e8eef6;color:var(--azul)}
+  .btn-verde{background:#25a244;color:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 200px}
+  .resumo{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .pill{background:#eef3fa;border-radius:999px;padding:6px 12px;font-size:14px}
+  .pill b{color:var(--azul)}
+  .ativ{border-left:5px solid var(--azul2)}
+  .ativ.pesq{border-left-color:#8e6bbf}
+  .ativ.mc{border-left-color:#2e75b6}
+  .ativ.disc{border-left-color:#e08a1e}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px}
+  .tag.pesq{background:#efe7f8;color:#5d3b8c}
+  .tag.mc{background:#e3eefa;color:#1f4e79}
+  .tag.disc{background:#fdf0dd;color:#8a5208}
+  .ativ h3{margin:8px 0 6px;font-size:16px}
+  .ativ p{margin:6px 0}
+  .opc{display:block;border:1px solid var(--borda);border-radius:8px;padding:9px 10px;margin:6px 0;cursor:pointer}
+  .opc input{margin-right:8px}
+  .opc.marcada{border-color:var(--azul2);background:#f0f6fd}
+  .opc.certa{border-color:var(--verde);background:#e8f5e9}
+  .opc.errada{border-color:var(--vermelho);background:#fdecea}
+  .calc{font-size:13px;color:#8a5208;background:#fdf6ea;border-radius:6px;padding:4px 8px;display:inline-block}
+  .check{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600}
+  .aviso{background:#fff8e1;border:1px solid #f3d27a;border-radius:8px;padding:10px 12px;font-size:14px}
+  .ok{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:10px 12px}
+  .progresso{height:8px;background:#e6ebf2;border-radius:99px;overflow:hidden;margin-top:8px}
+  .progresso div{height:100%;background:var(--verde);width:0;transition:width .3s}
+  .oculto{display:none}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid var(--borda);padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#eef3fa}
+  pre{white-space:pre-wrap;background:#f7f8fa;border:1px solid var(--borda);border-radius:8px;padding:10px;font-size:13px;max-height:320px;overflow:auto}
+  footer{text-align:center;font-size:12px;color:var(--suave);padding:20px}
+  .link-prof{background:none;color:var(--suave);font-weight:400;text-decoration:underline;padding:4px}
+  @media print{header{background:#fff;color:#000;border-bottom:2px solid #000} .noprint{display:none!important} .card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="escola">Colégio Estadual Manoel Vicente de Souza · Augustinópolis – TO</div>
+  <h1>Recuperação de Matemática – 4º bimestre</h1>
+  <div class="prof">Professor: Kaique</div>
+</header>
+
+<main>
+  <!-- Escolha do aluno -->
+  <section class="card noprint" id="escolha">
+    <h2 style="margin-top:0;font-size:18px">Identificação</h2>
+    <div class="row">
+      <div>
+        <label class="lbl" for="selTurma">Turma</label>
+        <select id="selTurma"></select>
+      </div>
+      <div>
+        <label class="lbl" for="selAluno">Seu nome</label>
+        <select id="selAluno"><option value="">Escolha a turma primeiro</option></select>
+      </div>
+    </div>
+    <div style="margin-top:12px"><button class="btn" id="btnAbrir" disabled>Abrir minha recuperação</button></div>
+  </section>
+
+  <!-- Recuperação do aluno -->
+  <section id="area" class="oculto">
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:19px" id="nomeAluno"></h2>
+      <div style="color:var(--suave)" id="infoTurma"></div>
+      <div class="resumo" id="resumo"></div>
+      <div class="progresso"><div id="barra"></div></div>
+      <div style="font-size:13px;color:var(--suave);margin-top:4px" id="txtProg"></div>
+    </div>
+
+    <div class="card aviso">
+      <b>Como funciona:</b> cada atividade vale <b>1 ponto</b>.
+      <ul style="margin:6px 0 0 18px;padding:0">
+        <li><b>Pesquisa:</b> faça no seu caderno, à mão. Depois marque "Fiz no caderno" e mostre o caderno ao professor (ou envie uma foto).</li>
+        <li><b>Múltipla escolha:</b> marque uma alternativa.</li>
+        <li><b>Discursiva:</b> escreva sua resposta com suas palavras, mostrando o raciocínio.</li>
+        <li><b>Cálculos:</b> todos os cálculos (das questões de múltipla escolha e das discursivas) devem ser feitos <b>no caderno</b>, com a numeração da atividade. Você vai apresentar o caderno ao professor no momento da entrega. Resposta sem cálculo no caderno pode não ser considerada.</li>
+      </ul>
+      Suas respostas ficam salvas neste aparelho. No final, toque em <b>Finalizar e enviar</b>.
+    </div>
+
+    <div id="atividades"></div>
+
+    <div class="card noprint" id="finalizar">
+      <button class="btn" id="btnFinal">Finalizar e enviar</button>
+      <span style="font-size:13px;color:var(--suave);margin-left:8px" id="faltam"></span>
+    </div>
+
+    <div class="card oculto" id="envio">
+      <div class="ok" id="msgFinal"></div>
+      <div id="statusBanco" class="aviso oculto" style="margin-top:10px"></div>
+      <button class="btn oculto" id="btnReenviar" style="margin-top:8px">Tentar enviar de novo</button>
+      <p style="margin-bottom:6px" id="txtWhats"><b>Envie suas respostas ao professor:</b></p>
+      <div class="row noprint">
+        <a class="btn-verde" id="btnWhats" href="#" target="_blank" rel="noopener" style="display:inline-block;text-align:center;text-decoration:none;border-radius:8px;padding:11px 16px;font-weight:600">Enviar pelo WhatsApp</a>
+        <button class="btn-sec" id="btnCopiar">Copiar respostas</button>
+      </div>
+      <p class="aviso" style="margin-top:10px"><b>Atenção:</b> leve o caderno com as pesquisas e todos os cálculos para apresentar ao professor no momento da entrega.</p>
+      <pre id="textoEnvio"></pre>
+    </div>
+  </section>
+
+  <!-- Área do professor -->
+  <section class="card oculto" id="prof">
+    <h2 style="margin-top:0;font-size:18px">Área do professor</h2>
+    <div id="profConteudo"></div>
+  </section>
+</main>
+
+<footer class="noprint">
+  <button class="link-prof" id="btnProf">Área do professor</button>
+</footer>
+
+<script>
+/* ============================================================
+   SUPABASE – onde as respostas ficam guardadas
+   (deixe em branco para usar só o envio pelo WhatsApp)
+   ============================================================ */
+const SUPABASE_URL = "";
+const SUPABASE_KEY = "";
+
+/* ============================================================
+   ALUNOS EM RECUPERAÇÃO
+   precisa = nota que falta no 4º bimestre para passar de ano
+   (null = notas do diário incompletas; recebe o nível mais alto)
+   ============================================================ */
+const ALUNOS = {
+  "33.08": [
+    {nome:"ANA CAROLINA QUEIROZ DA COSTA",       precisa:2.0},
+    {nome:"DAVISON RENATO OLIVEIRA SILVA",       precisa:7.0},
+    {nome:"EZEQUIAS MARTINS DA SILVA",           precisa:7.0},
+    {nome:"KALYTA VITHÓRIA FERNANDES XAVIER",    precisa:null},
+    {nome:"KAROLINE DA COSTA FEITOSA",           precisa:null},
+    {nome:"LOWIS HANNA MIRANDA PEREIRA",         precisa:0},
+    {nome:"RENANDERSON GOMES DE ABREU ROCHA",    precisa:null},
+    {nome:"THEYLLON MATHEUS SARAIVA CORDEIRO",   precisa:null}
+  ],
+  "23.06": [
+    {nome:"EWELLIN EDUARDA MORAIS LIMA",         precisa:5.3}
+  ]
+};
+const TEMA = {"33.08":"Números e reta numérica", "23.06":"Conjuntos numéricos"};
+
+/* Níveis: quanto maior a nota necessária, mais atividades */
+const NIVEIS = [
+  {nome:"Nível 1", ate:2,   pesq:2, mc:2, disc:2},   // 6 atividades
+  {nome:"Nível 2", ate:5.5, pesq:2, mc:3, disc:3},   // 8 atividades
+  {nome:"Nível 3", ate:99,  pesq:3, mc:4, disc:3}    // 10 atividades
+];
+function nivelDe(p){ if(p===null) return NIVEIS[2]; return NIVEIS.find(n=>p<=n.ate); }
+
+/* ============================================================
+   BANCO DE ATIVIDADES
+   ============================================================ */
+const BANCO = {
+"33.08": {
+  pesq: [
+    {id:"P1", t:"Conjuntos numéricos na reta", e:"Pesquise e copie no caderno o que são números <b>inteiros</b>, <b>racionais</b> e <b>reais</b>, com um exemplo de cada. Depois, desenhe uma reta numérica de −5 a 5 e marque nela os seus exemplos."},
+    {id:"P2", t:"Números negativos no dia a dia", e:"Pesquise pelo menos <b>três situações do dia a dia</b> em que usamos números negativos (por exemplo: temperatura, saldo bancário, altitude, subsolo de prédios). Escreva cada situação no caderno com um exemplo numérico."},
+    {id:"P3", t:"O número π", e:"Pesquise o que é o número <b>π (pi)</b>, de onde ele vem e por que ele é um número irracional. Escreva um pequeno resumo no caderno (mínimo de 5 linhas) e indique entre quais números inteiros ele fica na reta numérica."},
+    {id:"P4", t:"Frações na reta numérica", e:"Pesquise como representar frações na reta numérica. No caderno, desenhe uma reta de 0 a 2, divida cada unidade em 4 partes iguais e marque os pontos <b>1/4, 3/4, 5/4 e 3/2</b>."}
+  ],
+  mc: [
+    {id:"M1", e:"Na reta numérica, qual destes números fica mais à esquerda?", o:["−0,5","−2","0","1/2","−1,5"], c:1},
+    {id:"M2", e:"Qual número fica exatamente no meio entre −3 e 5 na reta numérica?", o:["1","2","0","−1","4"], c:0},
+    {id:"M3", e:"A distância entre os pontos −4 e 6 na reta numérica é:", o:["2","6","10","−10","4"], c:2},
+    {id:"M4", e:"O valor de |−7| (módulo de −7) é:", o:["−7","0","1/7","7","−1/7"], c:3},
+    {id:"M5", e:"Qual destas frações está entre 0 e 1 na reta numérica?", o:["5/4","3/2","2/3","7/5","9/8"], c:2},
+    {id:"M6", e:"Qual alternativa mostra os números em ordem crescente?", o:["−1 < −3 < 0 < 2","−3 < −1 < 0 < 2","0 < −1 < −3 < 2","2 < 0 < −1 < −3","−3 < 0 < −1 < 2"], c:1},
+    {id:"M7", e:"O oposto (simétrico) de −2,5 é:", o:["−2,5","0,25","2,5","−0,25","5,2"], c:2},
+    {id:"M8", e:"Qual destes números fica entre 2 e 3 na reta numérica?", o:["√2","√5","√10","√1","√16"], c:1},
+    {id:"M9", e:"Um ponto P está 3 unidades à esquerda do zero na reta numérica. O número que P representa é:", o:["3","1/3","−1/3","0","−3"], c:4},
+    {id:"M10", e:"Pela manhã a temperatura era −6 °C e à tarde chegou a 4 °C. Quantos graus a temperatura subiu?", o:["2 °C","−2 °C","10 °C","−10 °C","24 °C"], c:2}
+  ],
+  disc: [
+    {id:"D1", e:"Explique como você localizaria o número <b>−2,5</b> na reta numérica: entre quais números inteiros ele fica e para qual lado do zero?", g:"Fica entre −3 e −2, exatamente no meio, à esquerda do zero."},
+    {id:"D2", e:"Coloque em ordem crescente os números <b>1,2 ; −0,8 ; 3/4 ; −2 ; 0 ; √9</b>. Depois explique como você comparou os números negativos.", g:"−2 < −0,8 < 0 < 3/4 < 1,2 < √9 (=3). Entre negativos, é maior o que está mais perto do zero."},
+    {id:"D3", e:"Em um prédio, o térreo é o andar 0. Ana estava no 5º andar e desceu até o 2º subsolo (−2). Quantos andares ela desceu? Explique usando a ideia da reta numérica.", g:"Desceu 7 andares: de 5 até 0 são 5 andares e de 0 até −2 mais 2 (5 − (−2) = 7)."},
+    {id:"D4", e:"O que significa o <b>módulo</b> (valor absoluto) de um número? Dê dois exemplos, sendo um deles com número negativo.", g:"É a distância do número até o zero na reta, sempre positiva ou zero. Ex.: |5| = 5 e |−3| = 3."},
+    {id:"D5", e:"Uma conta bancária estava com saldo de <b>R$ −150,00</b> e foi feito um depósito de <b>R$ 230,00</b>. Qual é o novo saldo? Explique seu raciocínio.", g:"−150 + 230 = R$ 80,00. Andando 230 para a direita a partir de −150: 150 para chegar ao zero e mais 80."}
+  ]
+},
+"23.06": {
+  pesq: [
+    {id:"P1", t:"Os conjuntos numéricos", e:"Pesquise os conjuntos numéricos <b>N, Z, Q, I e R</b>. No caderno, escreva o significado de cada um, desenhe o diagrama mostrando um conjunto dentro do outro e coloque dois exemplos em cada parte."},
+    {id:"P2", t:"Dízimas periódicas", e:"Pesquise o que é uma <b>dízima periódica</b> e como encontrar a sua fração geratriz. Copie no caderno três exemplos, cada um com a sua fração."},
+    {id:"P3", t:"A descoberta dos irracionais", e:"Pesquise sobre os <b>pitagóricos</b> e a descoberta de que √2 não pode ser escrito como fração. Escreva um resumo no caderno com pelo menos 5 linhas."},
+    {id:"P4", t:"Símbolos dos conjuntos", e:"Pesquise o significado dos símbolos <b>∈, ∉, ⊂, ∪ e ∩</b>. Escreva no caderno o nome de cada símbolo e um exemplo de uso."}
+  ],
+  mc: [
+    {id:"M1", e:"Qual destes números é natural?", o:["−3","0,5","7","√2","−1/2"], c:2},
+    {id:"M2", e:"O número 0,333... pertence ao conjunto dos números:", o:["naturais","inteiros","racionais","irracionais","negativos"], c:2},
+    {id:"M3", e:"O número √2 é classificado como:", o:["natural","inteiro","racional","irracional","negativo"], c:3},
+    {id:"M4", e:"Qual afirmação é verdadeira?", o:["N ⊂ Z","Z ⊂ N","Q ⊂ Z","R ⊂ Q","I ⊂ Q"], c:0},
+    {id:"M5", e:"A fração 3/4 escrita na forma decimal é:", o:["0,34","0,43","0,75","1,33","0,25"], c:2},
+    {id:"M6", e:"O número −5 pertence:", o:["aos naturais e aos inteiros","aos inteiros, mas não aos naturais","apenas aos irracionais","aos naturais, mas não aos inteiros","a nenhum conjunto numérico"], c:1},
+    {id:"M7", e:"Qual destes números é irracional?", o:["1/3","−8","0,25","π","√9"], c:3},
+    {id:"M8", e:"Dados A = {1, 2, 3, 4} e B = {3, 4, 5}, a interseção A ∩ B é:", o:["{1, 2}","{3, 4}","{5}","{1, 2, 3, 4, 5}","{ } (vazio)"], c:1},
+    {id:"M9", e:"Dados A = {1, 2, 3, 4} e B = {3, 4, 5}, a união A ∪ B é:", o:["{3, 4}","{1, 2}","{1, 2, 3, 4, 5}","{1, 2, 5}","{4, 5}"], c:2},
+    {id:"M10", e:"O número √36 pertence ao conjunto dos:", o:["irracionais apenas","naturais","negativos","imaginários","nenhuma das anteriores"], c:1}
+  ],
+  disc: [
+    {id:"D1", e:"Classifique os números <b>−4 ; 0 ; 2/5 ; √7 ; 1,5</b> no menor conjunto numérico a que pertencem (N, Z, Q ou I) e explique a classificação de √7.", g:"−4 → Z; 0 → N; 2/5 → Q; √7 → I (raiz não exata, decimal infinito e não periódico); 1,5 → Q."},
+    {id:"D2", e:"Explique a diferença entre os símbolos <b>∈</b> (pertence) e <b>⊂</b> (está contido). Dê um exemplo de uso de cada um.", g:"∈ relaciona elemento e conjunto (3 ∈ N); ⊂ relaciona conjunto e conjunto (N ⊂ Z)."},
+    {id:"D3", e:"Por que todo número natural é também inteiro, mas nem todo número inteiro é natural? Dê um exemplo.", g:"N ⊂ Z: os inteiros contêm os naturais e também os negativos. Ex.: −2 é inteiro, mas não natural."},
+    {id:"D4", e:"Dados A = {2, 4, 6, 8} e B = {1, 2, 3, 4}, determine <b>A ∪ B</b>, <b>A ∩ B</b> e <b>A − B</b>, explicando o que cada operação significa.", g:"A ∪ B = {1,2,3,4,6,8}; A ∩ B = {2,4}; A − B = {6,8}."},
+    {id:"D5", e:"Escreva a dízima <b>0,444...</b> na forma de fração e explique como chegou ao resultado.", g:"0,444... = 4/9 (período 4 sobre 9)."}
+  ]
+}};
+
+/* ============================================================
+   Sorteio fixo por aluno (cada aluno recebe atividades diferentes,
+   mas sempre as mesmas ao reabrir)
+   ============================================================ */
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function sortear(lista,k,r){const a=lista.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,k);}
+
+function montar(turma,aluno){
+  const nv=nivelDe(aluno.precisa), b=BANCO[turma], r=rng(hash(turma+"|"+aluno.nome));
+  const p=sortear(b.pesq,nv.pesq,r).map(x=>({...x,tipo:"pesq"}));
+  const m=sortear(b.mc,nv.mc,r).map(x=>({...x,tipo:"mc"}));
+  const d=sortear(b.disc,nv.disc,r).map(x=>({...x,tipo:"disc"}));
+  // intercala: pesquisa, múltipla escolha e discursiva misturadas
+  const ordem=[], filas=[p,m,d];
+  while(filas.some(f=>f.length)){ for(const f of filas){ if(f.length) ordem.push(f.shift()); } }
+  return {nivel:nv, ativ:ordem};
+}
+
+/* ============================================================
+   Armazenamento local (protegido)
+   ============================================================ */
+const mem={};
+function salvar(ch,v){mem[ch]=v;try{localStorage.setItem(ch,JSON.stringify(v));}catch(e){}}
+function ler(ch){try{const v=localStorage.getItem(ch);if(v)return JSON.parse(v);}catch(e){}return mem[ch]||null;}
+
+/* ============================================================
+   Interface
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toFixed(1).replace(".",",");
+let atual=null; // {turma, aluno, plano, chave, resp}
+
+$("selTurma").innerHTML='<option value="">Escolha…</option>'+Object.keys(ALUNOS).map(t=>`<option value="${t}">${t} – ${TEMA[t]}</option>`).join("");
+$("selTurma").onchange=()=>{
+  const t=$("selTurma").value;
+  $("selAluno").innerHTML = t ? '<option value="">Escolha seu nome…</option>'+ALUNOS[t].map((a,i)=>`<option value="${i}">${a.nome}</option>`).join("") : '<option value="">Escolha a turma primeiro</option>';
+  $("btnAbrir").disabled=true;
+};
+$("selAluno").onchange=()=>{$("btnAbrir").disabled=$("selAluno").value==="";};
+$("btnAbrir").onclick=()=>abrir($("selTurma").value, ALUNOS[$("selTurma").value][+$("selAluno").value]);
+
+function abrir(turma,aluno){
+  const plano=montar(turma,aluno), chave="recmat|"+turma+"|"+aluno.nome;
+  const salvo=ler(chave)||{resp:{},final:false};
+  atual={turma,aluno,plano,chave,resp:salvo.resp,final:salvo.final,enviado:salvo.enviado||false};
+  $("escolha").classList.add("oculto"); $("area").classList.remove("oculto");
+  $("nomeAluno").textContent=aluno.nome;
+  $("infoTurma").textContent="Turma "+turma+" · Tema: "+TEMA[turma];
+  const n=plano.ativ.length;
+  let precisa;
+  if(aluno.precisa===null) precisa='<span class="pill">Faça <b>todas</b> as atividades com atenção</span>';
+  else if(aluno.precisa<=0) precisa='<span class="pill">Você já tem média para passar, mas precisa entregar a recuperação</span>';
+  else precisa=`<span class="pill">Você precisa de <b>${fmt(aluno.precisa)}</b> pontos para passar de ano</span>`;
+  $("resumo").innerHTML=`<span class="pill"><b>${plano.nivel.nome}</b></span><span class="pill"><b>${n}</b> atividades · 1 ponto cada</span>`+precisa;
+  desenhar(); atualizarProgresso();
+  if(atual.final) mostrarEnvio();
+  window.scrollTo(0,0);
+}
+
+function desenhar(){
+  const nomes={pesq:"Pesquisa no caderno",mc:"Múltipla escolha",disc:"Discursiva"};
+  $("atividades").innerHTML=atual.plano.ativ.map((a,i)=>{
+    const k=a.tipo+a.id, r=atual.resp[k], dis=atual.final?"disabled":"";
+    let corpo="";
+    if(a.tipo==="pesq"){
+      corpo=`<h3>${a.t}</h3><p>${a.e}</p>
+      <label class="check"><input type="checkbox" data-k="${k}" ${r?"checked":""} ${dis}> Fiz no caderno</label>`;
+    } else if(a.tipo==="mc"){
+      corpo=`<p>${a.e}</p><p class="calc">✏️ Faça o cálculo ou o raciocínio no caderno.</p>`+a.o.map((op,j)=>{
+        let cls="opc"+(r===j?" marcada":"");
+        if(atual.final){ if(j===a.c) cls+=" certa"; else if(r===j) cls+=" errada"; }
+        return `<label class="${cls}"><input type="radio" name="${k}" data-k="${k}" value="${j}" ${r===j?"checked":""} ${dis}>(${"abcde"[j]}) ${op}</label>`;
+      }).join("");
+    } else {
+      corpo=`<p>${a.e}</p><p class="calc">✏️ Se houver cálculos, faça no caderno e escreva aqui a resposta explicada.</p><textarea data-k="${k}" placeholder="Escreva sua resposta aqui…" ${dis}>${r?escapar(r):""}</textarea>`;
+    }
+    return `<div class="card ativ ${a.tipo}"><span class="tag ${a.tipo}">Atividade ${i+1} · ${nomes[a.tipo]}</span>${corpo}</div>`;
+  }).join("");
+  document.querySelectorAll("#atividades [data-k]").forEach(el=>{
+    const ev=el.tagName==="TEXTAREA"?"input":"change";
+    el.addEventListener(ev,()=>{
+      const k=el.dataset.k;
+      if(el.type==="checkbox") atual.resp[k]=el.checked;
+      else if(el.type==="radio"){ atual.resp[k]=+el.value; desenhar(); }
+      else atual.resp[k]=el.value;
+      guardar(); atualizarProgresso();
+    });
+  });
+}
+function escapar(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function guardar(){salvar(atual.chave,{resp:atual.resp,final:atual.final,enviado:atual.enviado});}
+function respondida(a){const v=atual.resp[a.tipo+a.id]; if(a.tipo==="pesq")return v===true; if(a.tipo==="mc")return typeof v==="number"; return !!(v&&v.trim().length>=3);}
+function atualizarProgresso(){
+  const t=atual.plano.ativ.length, f=atual.plano.ativ.filter(respondida).length;
+  $("barra").style.width=(100*f/t)+"%";
+  $("txtProg").textContent=f+" de "+t+" atividades respondidas";
+  $("faltam").textContent = f<t ? "Ainda faltam "+(t-f)+" atividade(s)." : "Tudo respondido!";
+}
+
+$("btnFinal").onclick=()=>{
+  const t=atual.plano.ativ.length, f=atual.plano.ativ.filter(respondida).length;
+  if(f<t && !atual.confirmar){ atual.confirmar=true; $("faltam").textContent="Ainda faltam "+(t-f)+" atividade(s). Toque de novo em Finalizar para entregar assim mesmo."; $("faltam").style.color="#c62828"; return; }
+  atual.final=true; guardar(); desenhar(); mostrarEnvio(); enviarBanco();
+};
+
+/* Envio para o Supabase */
+const usaBanco = !!(SUPABASE_URL && SUPABASE_KEY);
+function statusBanco(txt,ok){
+  const el=$("statusBanco"); el.classList.remove("oculto");
+  el.className = ok ? "ok" : "aviso"; el.style.marginTop="10px"; el.textContent=txt;
+  $("btnReenviar").classList.toggle("oculto", ok || !usaBanco);
+}
+async function enviarBanco(){
+  if(!usaBanco) return;
+  if(atual.enviado){ statusBanco("✔ Suas respostas já foram enviadas ao professor.",true); return; }
+  statusBanco("Enviando suas respostas ao professor…",false); $("btnReenviar").classList.add("oculto");
+  const {s,acertos,mcs}=textoRespostas();
+  const corpo={turma:atual.turma, aluno:atual.aluno.nome, nivel:atual.plano.nivel.nome,
+    total_atividades:atual.plano.ativ.length, acertos_mc:acertos, total_mc:mcs,
+    respostas:atual.plano.ativ.map(x=>({id:x.id,tipo:x.tipo,resposta:atual.resp[x.tipo+x.id]??null,
+      correta: x.tipo==="mc" ? atual.resp[x.tipo+x.id]===x.c : null})), texto:s};
+  try{
+    const r=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/respostas",{method:"POST",
+      headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
+      body:JSON.stringify(corpo)});
+    if(!r.ok) throw new Error(r.status);
+    atual.enviado=true; guardar();
+    statusBanco("✔ Suas respostas foram enviadas ao professor. Não precisa enviar pelo WhatsApp.",true);
+  }catch(e){
+    statusBanco("Não foi possível enviar agora (verifique a internet). Toque em \"Tentar enviar de novo\" ou envie pelo WhatsApp abaixo.",false);
+  }
+}
+$("btnReenviar").onclick=enviarBanco;
+
+function textoRespostas(){
+  const a=atual.aluno, pl=atual.plano;
+  const mcs=pl.ativ.filter(x=>x.tipo==="mc");
+  const acertos=mcs.filter(x=>atual.resp[x.tipo+x.id]===x.c).length;
+  let s=`RECUPERAÇÃO DE MATEMÁTICA – 4º BIMESTRE\nAluno(a): ${a.nome}\nTurma: ${atual.turma} (${TEMA[atual.turma]})\n${pl.nivel.nome} – ${pl.ativ.length} atividades\n`;
+  s+=`Múltipla escolha: ${acertos} de ${mcs.length} acertos\nCálculos e pesquisas: no caderno, para apresentar ao professor\n\n`;
+  pl.ativ.forEach((x,i)=>{
+    const v=atual.resp[x.tipo+x.id];
+    if(x.tipo==="pesq") s+=`${i+1}) Pesquisa [${x.id}] ${x.t}: ${v?"FEITA no caderno":"NÃO feita"}\n`;
+    else if(x.tipo==="mc") s+=`${i+1}) Múltipla escolha [${x.id}]: ${typeof v==="number"?"("+"abcde"[v]+")":"sem resposta"} ${v===x.c?"✔":"✘"}\n`;
+    else s+=`${i+1}) Discursiva [${x.id}]: ${v&&v.trim()?v.trim():"sem resposta"}\n`;
+  });
+  return {s,acertos,mcs:mcs.length};
+}
+function mostrarEnvio(){
+  const {s,acertos,mcs}=textoRespostas();
+  $("finalizar").classList.add("oculto"); $("envio").classList.remove("oculto");
+  $("msgFinal").innerHTML=`<b>Recuperação finalizada!</b> Você acertou <b>${acertos} de ${mcs}</b> questões de múltipla escolha. As pesquisas, os cálculos no caderno e as discursivas serão conferidos pelo professor.`;
+  $("textoEnvio").textContent=s;
+  linkWhats();
+  if(usaBanco){
+    $("txtWhats").innerHTML="<b>Se o envio automático falhar</b>, use o WhatsApp:";
+    if(atual.enviado) statusBanco("✔ Suas respostas já foram enviadas ao professor.",true);
+    else if(atual.final && $("statusBanco").classList.contains("oculto")) enviarBanco();
+  }
+}
+function linkWhats(){ $("btnWhats").href="https://wa.me/?text="+encodeURIComponent(textoRespostas().s); }
+$("btnCopiar").onclick=()=>{
+  const t=textoRespostas().s;
+  const ok=()=>{$("btnCopiar").textContent="Copiado!";setTimeout(()=>$("btnCopiar").textContent="Copiar respostas",1800);};
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok,()=>alt(t)); else alt(t);
+  function alt(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){}ta.remove();}
+};
+
+/* ============================================================
+   Área do professor (senha: 2306)
+   ============================================================ */
+$("btnProf").onclick=()=>{
+  const sec=$("prof");
+  if(!sec.classList.contains("oculto")){sec.classList.add("oculto");return;}
+  sec.classList.remove("oculto");
+  $("profConteudo").innerHTML=`<label class="lbl" for="pin">Senha</label>
+    <div class="row"><input type="password" id="pin" inputmode="numeric" style="max-width:200px"><button class="btn" id="btnPin" style="flex:0 0 auto">Entrar</button></div>`;
+  $("btnPin").onclick=()=>{ if($("pin").value==="2306") painel(); else $("pin").value=""; };
+  sec.scrollIntoView({behavior:"smooth"});
+};
+function painel(){
+  let h=`<p style="margin-top:0">Cada atividade vale 1 ponto. Nível 1 (precisa até 2,0): 6 atividades · Nível 2 (até 5,5): 8 · Nível 3 (acima de 5,5 ou diário incompleto): 10.</p>`;
+  for(const t of Object.keys(ALUNOS)){
+    h+=`<h3 style="margin-bottom:6px">Turma ${t} – ${TEMA[t]}</h3><table><tr><th>Aluno</th><th>Precisa</th><th>Nível</th><th>Atividades e gabarito</th></tr>`;
+    for(const a of ALUNOS[t]){
+      const pl=montar(t,a);
+      const lista=pl.ativ.map((x,i)=>{
+        if(x.tipo==="mc") return `${i+1}. ${x.id} (MC) → <b>${"abcde"[x.c]}</b>`;
+        if(x.tipo==="disc") return `${i+1}. ${x.id} (disc.) – ${x.g}`;
+        return `${i+1}. ${x.id} (pesquisa) – ${x.t}`;
+      }).join("<br>");
+      h+=`<tr><td>${a.nome}</td><td>${a.precisa===null?"diário incompleto":fmt(a.precisa)}</td><td>${pl.nivel.nome}<br>${pl.ativ.length} ativ.</td><td>${lista}</td></tr>`;
+    }
+    h+="</table>";
+  }
+  $("profConteudo").innerHTML=h;
+}
+
+/* Link direto: ?turma=33.08&aluno=NOME */
+(function(){
+  const q=new URLSearchParams(location.search), t=q.get("turma"), n=q.get("aluno");
+  if(t&&n&&ALUNOS[t]){const a=ALUNOS[t].find(x=>x.nome===n.toUpperCase()); if(a) abrir(t,a);}
+})();
+</script>
+</body>
+</html>
