@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recuperação de Matemática – 4º bimestre</title>
-<meta name="claude:search" content="Página de recuperação de Matemática do 4º bimestre para alunos de ensino médio. O aluno escolhe a turma e o nome e recebe uma lista própria de atividades de pesquisa, múltipla escolha e discursivas, com quantidade de acordo com a nota que precisa. Visual de caderno quadriculado com uma reta numérica no topo. No final, as respostas são enviadas ao professor, que corrige numa área própria.">
+<title>Recuperação de Matemática e Física – 4º bimestre</title>
+<meta name="claude:search" content="Página de recuperação de Matemática e Física do 4º bimestre para alunos de ensino médio. O aluno escolhe a disciplina, a turma e o nome e recebe uma lista própria de atividades de pesquisa, múltipla escolha e discursivas, com quantidade de acordo com a nota que precisa. Visual de caderno quadriculado com uma reta numérica no topo. No final, as respostas são enviadas ao professor, que corrige numa área própria.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,7 +48,7 @@ h1,h2,h3{font-family:Lexend,Inter,sans-serif;line-height:1.15;text-wrap:balance}
 <header class="topo">
   <div class="in">
     <div class="escola">Colégio Estadual Manoel Vicente de Souza · Augustinópolis – TO</div>
-    <h1>Recuperação de <span>Matemática</span></h1>
+    <h1>Recuperação de <span id="tituloDisc">Matemática e Física</span></h1>
     <div class="prof">4º bimestre · Professor Kaique</div>
     <svg class="reta" viewBox="0 0 800 84" aria-hidden="true">
       <line x1="10" y1="44" x2="790" y2="44" stroke="#cfdaf7" stroke-width="2.5"/>
@@ -83,7 +83,10 @@ button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13p
   <section class="card" id="escolha">
     <div class="boasvindas">
       <h2>Vamos começar</h2>
-      <p class="sub">Escolha sua turma e seu nome. Cada aluno recebe uma lista própria de atividades.</p>
+      <p class="sub">Escolha a disciplina, sua turma e seu nome. Cada aluno recebe uma lista própria de atividades.</p>
+    </div>
+    <div class="row">
+      <div><label class="lbl" for="selDisc">Disciplina</label><select id="selDisc"><option value="">Escolha…</option><option>Matemática</option><option>Física</option></select></div>
     </div>
     <div class="row">
       <div><label class="lbl" for="selTurma">Turma</label><select id="selTurma"></select></div>
@@ -209,21 +212,51 @@ const SUPABASE_KEY = "sb_publishable_ojW7-JvLUbBycdTM3NJwlw_6jS5-wFB";
    (null = notas do diário incompletas; recebe o nível mais alto)
    ============================================================ */
 const ALUNOS = {
-  "33.08": [
-    {nome:"ANA CAROLINA QUEIROZ DA COSTA",       precisa:2.0},
-    {nome:"DAVISON RENATO OLIVEIRA SILVA",       precisa:7.0},
-    {nome:"EZEQUIAS MARTINS DA SILVA",           precisa:7.0},
-    {nome:"KALYTA VITHÓRIA FERNANDES XAVIER",    precisa:null},
-    {nome:"KAROLINE DA COSTA FEITOSA",           precisa:null},
-    {nome:"LOWIS HANNA MIRANDA PEREIRA",         precisa:0},
-    {nome:"RENANDERSON GOMES DE ABREU ROCHA",    precisa:null},
-    {nome:"THEYLLON MATHEUS SARAIVA CORDEIRO",   precisa:null}
+  "Matemática 33.08": [
+    {nome:"ANA CAROLINA QUEIROZ DA COSTA", precisa:2.0},
+    {nome:"KALYTA VITHÓRIA FERNANDES XAVIER", precisa:null},
+    {nome:"LOWIS HANNA MIRANDA PEREIRA", precisa:0},
+    {nome:"THEYLLON MATHEUS SARAIVA CORDEIRO", precisa:null}
   ],
-  "23.06": [
-    {nome:"EWELLIN EDUARDA MORAIS LIMA",         precisa:5.3}
+  "Matemática 23.06": [
+    {nome:"EWELLIN EDUARDA MORAIS LIMA", precisa:5.3}
+  ],
+  "Física 23.06": [
+    {nome:"DANIEL DOS SANTOS NEVES", precisa:8.0},
+    {nome:"ROBERTO BRITO MORAIS", precisa:9.0},
+    {nome:"VINICIUS CANTANEIDE DA CONCEIÇÃO", precisa:4.0}
+  ],
+  "Física 33.03": [
+    {nome:"LUIZ FERNANDO MENDONÇA ALMEIDA LOPES", precisa:9.3}
+  ],
+  "Física 33.05": [
+    {nome:"CARLOS HENRIQUE LIMA CANTANHEDE", precisa:0.8},
+    {nome:"CLENILTON WESLEY SOUZA DA ROCHA", precisa:5.8},
+    {nome:"REBECA OLIVEIRA UCHÔA", precisa:1.5},
+    {nome:"RUAN VÍCTOR RODRIGUES NASCIMENTO", precisa:1.5},
+    {nome:"THAYSON SOUSA ALMEIDA", precisa:10.0}
+  ],
+  "Física 33.06": [
+    {nome:"ARNANDO SILVA MELO", precisa:3.4},
+    {nome:"DIEGO DE SÁ SILVA", precisa:10.0},
+    {nome:"HELIONAY KADMIEL MOURA E SILVA", precisa:5.3},
+    {nome:"LOWIS HANNA MIRANDA PEREIRA", precisa:0},
+    {nome:"MARIA CLARA BARBOSA DOS SANTOS LIMA", precisa:4.5}
+  ],
+  "Física 33.07": [
+    {nome:"RITA DE CÁSSIA PEREIRA BEZERRA", precisa:8.0},
+    {nome:"STEFANNI RODRIGUES DA SILVA", precisa:8.0}
+  ],
+  "Física 33.08": [
+    {nome:"AMANDA DA SILVA LOPES", precisa:0.3},
+    {nome:"AUDALIO SOARES VITOR NETO", precisa:3.1},
+    {nome:"MARIA ELOIZA DOS SANTOS ALMEIDA", precisa:5.3},
+    {nome:"MARIA ISABELLA OLIVEIRA DIAS", precisa:0},
+    {nome:"SAMYRA LIMA", precisa:4.6}
   ]
 };
-const TEMA = {"33.08":"Números e reta numérica", "23.06":"Conjuntos numéricos"};
+const TEMA = {"Matemática 33.08": "Números e reta numérica", "Matemática 23.06": "Conjuntos numéricos", "Física 23.06": "Introdução à óptica, sombras e eclipses", "Física 33.03": "Introdução à óptica, sombras e eclipses", "Física 33.05": "Introdução à óptica, sombras e eclipses", "Física 33.06": "Introdução à óptica, sombras e eclipses", "Física 33.07": "Introdução à óptica, sombras e eclipses", "Física 33.08": "Introdução à óptica, sombras e eclipses"};
+const discDe=t=>t.split(" ")[0], turmaDe=t=>t.split(" ").slice(1).join(" ");
 
 /* Níveis: quanto maior a nota necessária, mais atividades */
 const NIVEIS = [
@@ -238,7 +271,7 @@ function nivelDe(p){ if(p===null) return NIVEIS[2]; return NIVEIS.find(n=>p<=n.a
    BANCO DE ATIVIDADES
    ============================================================ */
 const BANCO = {
-"33.08": {
+"Matemática 33.08": {
  "pesq": [
   {
    "id": "P1",
@@ -877,7 +910,7 @@ const BANCO = {
   }
  ]
 },
-"23.06": {
+"Matemática 23.06": {
   pesq: [
     {id:"P1", t:"Os conjuntos numéricos", e:"Pesquise os conjuntos numéricos <b>N, Z, Q, I e R</b>. No caderno, escreva o significado de cada um, desenhe o diagrama mostrando um conjunto dentro do outro e coloque dois exemplos em cada parte."},
     {id:"P2", t:"Dízimas periódicas", e:"Pesquise o que é uma <b>dízima periódica</b> e como encontrar a sua fração geratriz. Copie no caderno três exemplos, cada um com a sua fração."},
@@ -913,6 +946,9 @@ function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function sortear(lista,k,r){const a=lista.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,k);}
 
+const BANCO_FIS = {"pesq": [{"id": "P1", "t": "A câmara escura", "e": "Pesquise o que é uma <b>câmara escura de orifício</b>, como ela funciona e por que a imagem sai invertida. Faça um desenho explicativo no caderno."}, {"id": "P2", "t": "O eclipse de Sobral (1919)", "e": "Pesquise o <b>eclipse solar de 1919 observado em Sobral (CE)</b> e por que ele foi importante para comprovar a teoria de Einstein. Escreva um resumo de pelo menos 5 linhas."}, {"id": "P3", "t": "Eclipse anular", "e": "Pesquise o que é um <b>eclipse solar anular</b> (\"anel de fogo\") e por que ele acontece. Faça um desenho no caderno."}, {"id": "P4", "t": "A Lua de sangue", "e": "Pesquise por que a Lua fica avermelhada durante um <b>eclipse lunar total</b>. Escreva a explicação e faça um desenho do alinhamento Sol–Terra–Lua."}, {"id": "P5", "t": "Como observar um eclipse com segurança", "e": "Pesquise as <b>formas seguras de observar um eclipse solar</b> e os riscos de olhar diretamente para o Sol. Monte no caderno uma lista de cuidados."}, {"id": "P6", "t": "O relógio de sol", "e": "Pesquise como funciona um <b>relógio de sol</b> e por que ele depende da sombra. Desenhe um relógio de sol simples no caderno."}, {"id": "P7", "t": "Tales e a altura da pirâmide", "e": "Pesquise como <b>Tales de Mileto</b> usou sombras para medir a altura de uma pirâmide do Egito. Explique o método e faça um desenho."}, {"id": "P8", "t": "Eratóstenes e o tamanho da Terra", "e": "Pesquise como <b>Eratóstenes</b> usou sombras em duas cidades para estimar o tamanho da Terra. Escreva um resumo de pelo menos 5 linhas."}, {"id": "P9", "t": "A velocidade da luz", "e": "Pesquise qual é a <b>velocidade da luz</b> e quem foram os primeiros cientistas a medi-la (como Rømer ou Fizeau). Escreva um resumo."}, {"id": "P10", "t": "O ano-luz", "e": "Pesquise o que é um <b>ano-luz</b> e por que essa unidade é usada na astronomia. Dê o exemplo de uma estrela e sua distância em anos-luz."}, {"id": "P11", "t": "Bioluminescência", "e": "Pesquise o que é <b>bioluminescência</b> e cite três seres vivos que produzem luz própria. Explique se eles são fontes primárias ou secundárias."}, {"id": "P12", "t": "Fontes de luz artificiais", "e": "Pesquise a história das <b>fontes de luz artificiais</b> (fogo, vela, lâmpada incandescente, LED). Monte uma linha do tempo no caderno."}, {"id": "P13", "t": "Teatro de sombras", "e": "Pesquise o que é o <b>teatro de sombras</b> e como a posição da luz muda o tamanho das sombras. Desenhe uma cena explicando."}, {"id": "P14", "t": "Fases da Lua e eclipses", "e": "Pesquise as <b>fases da Lua</b> e explique em quais fases podem acontecer eclipses solares e lunares. Desenhe as fases no caderno."}, {"id": "P15", "t": "O olho humano e a câmara escura", "e": "Pesquise as semelhanças entre o <b>olho humano</b> e uma <b>câmara escura</b>. Faça um desenho comparando os dois."}, {"id": "P16", "t": "Próximos eclipses no Brasil", "e": "Pesquise quando serão os <b>próximos eclipses visíveis no Brasil</b> (solar ou lunar). Anote as datas e o tipo de cada um."}, {"id": "P17", "t": "Sombra e penumbra no dia a dia", "e": "Pesquise e fotografe ou desenhe <b>três situações do dia a dia</b> em que aparecem sombra e penumbra. Explique cada uma no caderno."}], "mc": [{"id": "M1", "e": "Qual destes é uma <b>fonte primária</b> de luz (produz a própria luz)?", "o": ["Um espelho", "Um livro", "A Lua", "Uma parede branca", "Uma vela acesa"], "c": 4}, {"id": "M2", "e": "Qual destes é uma <b>fonte secundária</b> de luz (apenas reflete a luz que recebe)?", "o": ["Um vaga-lume", "Uma fogueira", "Uma lâmpada acesa", "A Lua", "O Sol"], "c": 3}, {"id": "M3", "e": "Um vaga-lume brilhando à noite é exemplo de:", "o": ["meio translúcido", "sombra", "fonte primária de luz", "fonte secundária de luz", "meio opaco"], "c": 2}, {"id": "M4", "e": "O vidro comum de uma janela, que deixa ver nitidamente os objetos, é um meio:", "o": ["translúcido", "escuro", "opaco", "refletor", "transparente"], "c": 4}, {"id": "M5", "e": "Um vidro fosco de banheiro, que deixa passar luz mas não permite ver nitidamente, é um meio:", "o": ["transparente", "luminoso", "primário", "translúcido", "opaco"], "c": 3}, {"id": "M6", "e": "Uma parede de tijolos, que não deixa a luz atravessar, é um meio:", "o": ["translúcido", "luminoso", "opaco", "secundário", "transparente"], "c": 2}, {"id": "M7", "e": "A formação de sombras é uma evidência de que a luz:", "o": ["precisa de ar para existir", "faz curvas em volta dos objetos", "se propaga em linha reta", "é mais lenta que o som", "só existe durante o dia"], "c": 2}, {"id": "M8", "e": "Uma pessoa de 1,8 m de altura projeta uma sombra de 1,2 m. No mesmo instante, um poste projeta uma sombra de 6 m. Qual é a altura do poste?", "o": ["9 m", "4,5 m", "4 m", "7,8 m", "11 m"], "c": 0}, {"id": "M9", "e": "Uma pessoa de 1,6 m de altura projeta uma sombra de 0,8 m. No mesmo instante, um poste projeta uma sombra de 5 m. Qual é a altura do poste?", "o": ["10 m", "5 m", "6,6 m", "2,5 m", "12 m"], "c": 0}, {"id": "M10", "e": "Uma pessoa de 2 m de altura projeta uma sombra de 1,5 m. No mesmo instante, um poste projeta uma sombra de 9 m. Qual é a altura do poste?", "o": ["6,75 m", "11 m", "6 m", "14 m", "12 m"], "c": 4}, {"id": "M11", "e": "Uma câmara escura de orifício tem 20 cm de profundidade. Um objeto de 3 m de altura está a 6 m do orifício. Qual é a altura da imagem formada no fundo da câmara?", "o": ["15 cm", "10 cm", "18 cm", "5 cm", "20 cm"], "c": 1}, {"id": "M12", "e": "Uma câmara escura de orifício tem 25 cm de profundidade. Um objeto de 12 m de altura está a 30 m do orifício. Qual é a altura da imagem formada no fundo da câmara?", "o": ["10 cm", "5 cm", "360 cm", "15 cm", "20 cm"], "c": 0}, {"id": "M13", "e": "Uma câmara escura de orifício tem 10 cm de profundidade. Um objeto de 1,8 m de altura está a 4 m do orifício. Qual é a altura da imagem formada no fundo da câmara?", "o": ["7,2 cm", "9,5 cm", "2,25 cm", "9 cm", "4,5 cm"], "c": 4}, {"id": "M14", "e": "No <b>eclipse solar</b>, a ordem do alinhamento é:", "o": ["Terra – Sol – Lua", "Sol – Lua – Terra", "Lua – Sol – Terra", "Sol – Terra – Lua", "não há alinhamento"], "c": 1}, {"id": "M15", "e": "No <b>eclipse lunar</b>, a ordem do alinhamento é:", "o": ["Terra – Lua – Sol", "não há alinhamento", "Sol – Lua – Terra", "Lua – Sol – Terra", "Sol – Terra – Lua"], "c": 4}, {"id": "M16", "e": "Um eclipse solar só pode acontecer na fase de Lua:", "o": ["Nova", "Minguante", "qualquer fase", "Cheia", "Crescente"], "c": 0}, {"id": "M17", "e": "Um eclipse lunar só pode acontecer na fase de Lua:", "o": ["Minguante", "Cheia", "qualquer fase", "Nova", "Crescente"], "c": 1}, {"id": "M18", "e": "Durante um eclipse lunar total, a Lua costuma ficar avermelhada. Isso acontece porque:", "o": ["a atmosfera da Terra desvia um pouco da luz vermelha do Sol até a Lua", "o Sol fica vermelho naquele dia", "a Lua passa a produzir luz própria", "a Lua pega fogo", "a sombra da Terra é vermelha"], "c": 0}, {"id": "M19", "e": "Quando a fonte de luz é <b>pontual</b> (muito pequena), atrás de um objeto opaco forma-se:", "o": ["apenas penumbra", "apenas sombra", "nenhuma sombra", "um arco-íris", "sombra e penumbra"], "c": 1}, {"id": "M20", "e": "Quando a fonte de luz é <b>extensa</b> (grande, como o Sol), atrás de um objeto opaco forma-se:", "o": ["sombra e penumbra", "só luz", "nenhuma região escura", "apenas penumbra", "apenas sombra"], "c": 0}, {"id": "M21", "e": "Uma pessoa que está na região de <b>penumbra</b> da Lua durante um eclipse solar vê:", "o": ["a Lua cheia", "um eclipse solar total", "um eclipse lunar", "nenhuma mudança no céu", "um eclipse solar parcial"], "c": 4}, {"id": "M22", "e": "A luz do Sol leva cerca de quanto tempo para chegar à Terra?", "o": ["8 dias", "chega instantaneamente", "8 horas", "8 minutos", "8 segundos"], "c": 3}, {"id": "M23", "e": "O <b>ano-luz</b> é uma unidade de:", "o": ["velocidade", "temperatura", "massa", "tempo", "distância"], "c": 4}, {"id": "M24", "e": "Enxergamos um objeto que não tem luz própria, como um caderno, porque:", "o": ["nossos olhos emitem luz sobre ele", "ele absorve toda a luz", "ele produz luz fraca", "a luz contorna o objeto", "ele reflete a luz que recebe e essa luz chega aos nossos olhos"], "c": 4}], "disc": [{"id": "D1", "e": "Explique a diferença entre <b>sombra</b> e <b>penumbra</b>. Faça no caderno um desenho com uma fonte de luz extensa, um objeto e um anteparo, indicando as duas regiões.", "g": "Sombra: região que não recebe luz nenhuma da fonte. Penumbra: região que recebe luz de apenas parte da fonte (meia-sombra), aparece com fonte extensa."}, {"id": "D2", "e": "Se a Lua dá uma volta na Terra por mês, por que <b>não acontece um eclipse todo mês</b>? Explique.", "g": "A órbita da Lua é inclinada (cerca de 5°) em relação à órbita da Terra; na maioria dos meses a Lua passa acima ou abaixo da linha Sol–Terra e não há alinhamento."}, {"id": "D3", "e": "Num fim de tarde, uma pessoa de 1,7 m de altura projeta uma sombra de 2 m, e um prédio projeta uma sombra de 14 m. Calcule a altura do prédio, mostrando a proporção usada.", "g": "1,7/2 = H/14 → H = 11,9 m."}, {"id": "D4", "e": "Num fim de tarde, uma pessoa de 1,5 m de altura projeta uma sombra de 0,6 m, e um prédio projeta uma sombra de 8 m. Calcule a altura do prédio, mostrando a proporção usada.", "g": "1,5/0,6 = H/8 → H = 20 m."}, {"id": "D5", "e": "Num fim de tarde, uma pessoa de 1,8 m de altura projeta uma sombra de 0,9 m, e um prédio projeta uma sombra de 12 m. Calcule a altura do prédio, mostrando a proporção usada.", "g": "1,8/0,9 = H/12 → H = 24 m."}, {"id": "D6", "e": "Em uma câmara escura, a imagem de uma árvore de 2 m, que está a 5 m do orifício, tem 4 cm de altura. Qual é a profundidade da câmara (distância do orifício ao fundo)? Mostre o cálculo.", "g": "i/o = p'/p → 4 cm / 200 cm = p'/500 cm → p' = 10 cm."}, {"id": "D7", "e": "Em uma câmara escura, a imagem de uma árvore de 10 m, que está a 25 m do orifício, tem 8 cm de altura. Qual é a profundidade da câmara (distância do orifício ao fundo)? Mostre o cálculo.", "g": "i/o = p'/p → 8 cm / 1000 cm = p'/2500 cm → p' = 20 cm."}, {"id": "D8", "e": "Em uma câmara escura, a imagem de uma árvore de 1,5 m, que está a 3 m do orifício, tem 5 cm de altura. Qual é a profundidade da câmara (distância do orifício ao fundo)? Mostre o cálculo.", "g": "i/o = p'/p → 5 cm / 150 cm = p'/300 cm → p' = 10 cm."}, {"id": "D9", "e": "Explique a diferença entre um <b>eclipse solar total</b> e um <b>eclipse solar parcial</b>, dizendo em qual região da sombra da Lua a pessoa está em cada caso.", "g": "Total: observador na sombra (umbra) da Lua, o Sol fica totalmente coberto. Parcial: observador na penumbra, o Sol fica parcialmente coberto."}, {"id": "D10", "e": "Explique por que a Lua fica <b>avermelhada</b> durante um eclipse lunar total (a chamada \"Lua de sangue\").", "g": "A Lua fica na sombra da Terra, mas a atmosfera da Terra desvia (refrata) a luz do Sol; a parte vermelha chega à Lua, deixando-a avermelhada."}, {"id": "D11", "e": "Classifique como <b>fonte primária</b> ou <b>secundária</b> de luz: Sol, Lua, lâmpada acesa, espelho, tela de celular ligada, parede branca. Justifique a diferença.", "g": "Primárias: Sol, lâmpada acesa, tela ligada (produzem luz). Secundárias: Lua, espelho, parede branca (refletem luz)."}, {"id": "D12", "e": "O que significa dizer que a luz se <b>propaga em linha reta</b>? Cite duas situações do dia a dia que mostram isso.", "g": "Em meio homogêneo, a luz segue trajetórias retas (raios). Ex.: formação de sombras, feixe de luz numa sala com poeira, mira a laser, eclipses."}, {"id": "D13", "e": "Explique o que são meios <b>transparentes</b>, <b>translúcidos</b> e <b>opacos</b>, dando um exemplo de cada.", "g": "Transparente: deixa a luz passar e vemos nitidamente (vidro comum). Translúcido: luz passa mas imagem não nítida (vidro fosco, papel vegetal). Opaco: não deixa passar luz (madeira, parede)."}, {"id": "D14", "e": "Por que conseguimos ver um objeto que <b>não tem luz própria</b>, como uma cadeira? Explique o caminho da luz até os nossos olhos.", "g": "A luz de uma fonte (Sol, lâmpada) atinge a cadeira, é refletida/difundida por ela e chega aos nossos olhos."}, {"id": "D15", "e": "A Lua está a cerca de <b>384 000 km</b> da Terra e a luz viaja a cerca de <b>300 000 km/s</b>. Quanto tempo a luz refletida pela Lua leva para chegar até nós? Mostre o cálculo.", "g": "t = d/v = 384 000 / 300 000 ≈ 1,28 s."}, {"id": "D16", "e": "O Sol está a cerca de <b>150 000 000 km</b> da Terra e a luz viaja a cerca de <b>300 000 km/s</b>. Calcule o tempo que a luz do Sol leva para chegar à Terra, em segundos e em minutos.", "g": "t = 150 000 000 / 300 000 = 500 s ≈ 8,3 min."}, {"id": "D17", "e": "Por que a sua sombra é <b>comprida</b> no começo da manhã e no fim da tarde, e <b>curta</b> perto do meio-dia? Explique usando a propagação retilínea da luz.", "g": "De manhã/tarde o Sol está baixo, os raios chegam inclinados e a sombra se alonga; ao meio-dia o Sol está alto, os raios quase verticais e a sombra fica curta."}, {"id": "D18", "e": "Por que um eclipse solar <b>nunca pode ser observado olhando diretamente para o Sol</b> sem proteção? Que formas seguras existem de observar?", "g": "A radiação do Sol pode queimar a retina (até cegueira). Formas seguras: filtro solar certificado/óculos de eclipse, solda nº 14, projeção com câmara escura ou furo em papel."}, {"id": "D19", "e": "Uma pessoa está a 2 m de uma lâmpada pequena e coloca a mão entre a lâmpada e a parede. Explique o que acontece com o <b>tamanho da sombra</b> da mão quando ela aproxima a mão da lâmpada.", "g": "A sombra aumenta: os raios que passam pelas bordas da mão abrem mais (semelhança de triângulos), projetando uma sombra maior na parede."}]};
+for(const t in ALUNOS) if(t.startsWith("Física")) BANCO[t]=BANCO_FIS;
+
 /* Distribuição sem repetição: dentro de cada turma, as questões do banco
    são embaralhadas uma vez e repartidas entre os alunos, na ordem da lista.
    Assim nenhum aluno recebe uma questão que outro colega da turma recebeu. */
@@ -947,7 +983,13 @@ const $=id=>document.getElementById(id);
 const fmt=n=>n.toFixed(1).replace(".",",");
 let atual=null; // {turma, aluno, plano, chave, resp}
 
-$("selTurma").innerHTML='<option value="">Escolha…</option>'+Object.keys(ALUNOS).map(t=>`<option value="${t}">${t} – ${TEMA[t]}</option>`).join("");
+$("selTurma").innerHTML='<option value="">Escolha a disciplina primeiro</option>';
+$("selDisc").onchange=()=>{
+  const d=$("selDisc").value;
+  $("tituloDisc").textContent=d||"Matemática e Física";
+  $("selTurma").innerHTML = d ? '<option value="">Escolha…</option>'+Object.keys(ALUNOS).filter(t=>discDe(t)===d).map(t=>`<option value="${t}">${turmaDe(t)} – ${TEMA[t]}</option>`).join("") : '<option value="">Escolha a disciplina primeiro</option>';
+  $("selTurma").onchange();
+};
 $("selTurma").onchange=()=>{
   const t=$("selTurma").value;
   $("selAluno").innerHTML = t ? '<option value="">Escolha seu nome…</option>'+ALUNOS[t].map((a,i)=>`<option value="${i}">${a.nome}</option>`).join("") : '<option value="">Escolha a turma primeiro</option>';
@@ -962,7 +1004,8 @@ function abrir(turma,aluno){
   atual={turma,aluno,plano,chave,resp:salvo.resp,final:salvo.final,enviado:salvo.enviado||false};
   $("escolha").classList.add("oculto"); $("area").classList.remove("oculto");
   $("nomeAluno").textContent=aluno.nome;
-  $("infoTurma").textContent="Turma "+turma+" · Tema: "+TEMA[turma];
+  $("infoTurma").textContent=discDe(turma)+" · Turma "+turmaDe(turma)+" · Tema: "+TEMA[turma];
+  $("tituloDisc").textContent=discDe(turma);
   const n=plano.ativ.length;
   const valor=10/n, vtxt=(Math.round(valor*100)/100).toLocaleString("pt-BR");
   const precisa=`<span class="pill meta">Meta: <b>${fmt(metaDe(aluno))}</b> de 10</span>`;
@@ -1057,7 +1100,7 @@ function textoRespostas(){
   const a=atual.aluno, pl=atual.plano;
   const mcs=pl.ativ.filter(x=>x.tipo==="mc");
   const acertos=mcs.filter(x=>atual.resp[x.tipo+x.id]===x.c).length;
-  let s=`RECUPERAÇÃO DE MATEMÁTICA – 4º BIMESTRE\nAluno(a): ${a.nome}\nTurma: ${atual.turma} (${TEMA[atual.turma]})\n${pl.nivel.nome} – ${pl.ativ.length} atividades\n`;
+  let s=`RECUPERAÇÃO DE ${discDe(atual.turma).toUpperCase()} – 4º BIMESTRE\nAluno(a): ${a.nome}\nTurma: ${atual.turma} (${TEMA[atual.turma]})\n${pl.nivel.nome} – ${pl.ativ.length} atividades\n`;
   s+=`Múltipla escolha: ${acertos} de ${mcs.length} acertos (${(Math.round(acertos*10/pl.ativ.length*10)/10).toLocaleString("pt-BR")} pontos de 10)\nCálculos e pesquisas: no caderno, para apresentar ao professor\n\n`;
   pl.ativ.forEach((x,i)=>{
     const v=atual.resp[x.tipo+x.id];
@@ -1149,7 +1192,7 @@ function painelProf(){
     <div class="aviso" style="margin:12px 0;font-size:14px">Toda recuperação vale <b>10 pontos</b>, divididos igualmente entre as atividades. A múltipla escolha é corrigida sozinha. Nas pesquisas e discursivas, escolha <b>0</b>, <b>½</b> ou <b>1</b> (fração do valor da atividade) e toque em <b>Salvar nota</b>. Meta: <b>6,0</b>, ou a nota que o aluno precisa para passar de ano, se for maior.</div>`;
   for(const t of Object.keys(ALUNOS)){
     const entregues=ALUNOS[t].filter(a=>ult[t+"|"+a.nome]).length;
-    h+=`<h3 style="margin:20px 0 8px">Turma ${t} – ${entregues} de ${ALUNOS[t].length} entregaram</h3>`;
+    h+=`<h3 style="margin:20px 0 8px">${discDe(t)} · Turma ${turmaDe(t)} – ${entregues} de ${ALUNOS[t].length} entregaram</h3>`;
     for(const a of ALUNOS[t]){
       const e=ult[t+"|"+a.nome];
       const meta=metaDe(a);

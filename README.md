@@ -1,4 +1,4 @@
-# Recuperação de Matemática – 4º bimestre
+# Recuperação de Matemática e Física – 4º bimestre
 
 Página de recuperação para as turmas 33.08 e 23.06 (Prof. Kaique – Colégio Estadual Manoel Vicente de Souza).
 
